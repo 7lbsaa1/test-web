@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
-import { Pagination, EffectFade } from 'swiper/modules'
+import { Pagination } from 'swiper/modules'
 import gsap from 'gsap'
 import 'swiper/css'
 import 'swiper/css/pagination'
@@ -15,7 +15,7 @@ const PLAYERS = [
     img: 'p1-messi.webp',
     grad: 'from-sky-400/40 via-transparent to-blue-950/80',
     glow: '#38bdf8',
-    floats: ['⚽', '🏆', '⭐', '🇦🇷', '🔟'],
+    floats: ['⚽', '🏆', '⭐', '🥅', '🔟'],
   },
   {
     id: 2,
@@ -26,7 +26,7 @@ const PLAYERS = [
     img: 'p2-ronaldo.webp',
     grad: 'from-rose-500/40 via-transparent to-red-950/80',
     glow: '#fb7185',
-    floats: ['⚽', '🏆', '💪', '🇵🇹', '🔥'],
+    floats: ['⚽', '🏆', '💪', '🥅', '🔥'],
   },
   {
     id: 3,
@@ -37,7 +37,7 @@ const PLAYERS = [
     img: 'p3-salah.webp',
     grad: 'from-red-500/40 via-transparent to-amber-950/80',
     glow: '#fbbf24',
-    floats: ['⚽', '👑', '⭐', '🇪🇬', '🔥'],
+    floats: ['⚽', '👑', '⭐', '🎯', '🔥'],
   },
   {
     id: 4,
@@ -48,7 +48,7 @@ const PLAYERS = [
     img: 'p4-pele.webp',
     grad: 'from-yellow-400/40 via-transparent to-green-950/80',
     glow: '#facc15',
-    floats: ['⚽', '🏆', '👑', '🇧🇷', '⭐'],
+    floats: ['⚽', '🏆', '👑', '🥅', '⭐'],
   },
   {
     id: 5,
@@ -59,7 +59,7 @@ const PLAYERS = [
     img: 'p5-maradona.webp',
     grad: 'from-cyan-400/40 via-transparent to-blue-950/80',
     glow: '#22d3ee',
-    floats: ['⚽', '🏆', '✨', '🇦🇷', '🔟'],
+    floats: ['⚽', '🏆', '✨', '🎯', '🔟'],
   },
   {
     id: 6,
@@ -70,7 +70,7 @@ const PLAYERS = [
     img: 'p6-ronaldinho.webp',
     grad: 'from-fuchsia-500/40 via-transparent to-indigo-950/80',
     glow: '#e879f9',
-    floats: ['⚽', '😄', '⭐', '🇧🇷', '🎩'],
+    floats: ['⚽', '😄', '⭐', '🎩', '🥅'],
   },
 ]
 
@@ -82,14 +82,26 @@ function Floaters({ items, seed }) {
     const ctx = gsap.context(() => {
       ref.current.querySelectorAll('.float-el').forEach((el, i) => {
         gsap.to(el, {
-          y: gsap.utils.random(-30, 30),
-          x: gsap.utils.random(-20, 20),
+          y: gsap.utils.random(-34, 34),
+          x: gsap.utils.random(-24, 24),
           rotation: gsap.utils.random(-25, 25),
-          duration: gsap.utils.random(2.2, 4),
+          duration: gsap.utils.random(2.4, 4.2),
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
           delay: i * 0.25,
+        })
+      })
+      ref.current.querySelectorAll('.bokeh').forEach((el, i) => {
+        gsap.to(el, {
+          y: gsap.utils.random(-60, 60),
+          x: gsap.utils.random(-40, 40),
+          scale: gsap.utils.random(0.85, 1.25),
+          duration: gsap.utils.random(6, 10),
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          delay: i * 1.3,
         })
       })
     }, ref)
@@ -103,13 +115,35 @@ function Floaters({ items, seed }) {
     { top: '58%', left: '8%' },
     { top: '8%', left: '38%' },
   ]
+  const bokehSpots = [
+    { top: '15%', left: '12%', size: 130 },
+    { top: '55%', right: '6%', size: 100 },
+    { bottom: '18%', left: '18%', size: 80 },
+  ]
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden">
+      {bokehSpots.map((b, i) => (
+        <span
+          key={`b${i}`}
+          className="bokeh"
+          style={{
+            ...b,
+            width: b.size,
+            height: b.size,
+            position: 'absolute',
+            borderRadius: '50%',
+            background: 'rgba(255,255,255,0.16)',
+            filter: 'blur(28px)',
+            mixBlendMode: 'screen',
+            pointerEvents: 'none',
+          }}
+        />
+      ))}
       {items.map((it, i) => (
         <span
           key={i}
           className="float-el"
-          style={{ ...spots[i % spots.length], fontSize: `${28 + ((i * 13) % 22)}px`, opacity: 0.9 }}
+          style={{ ...spots[i % spots.length], fontSize: `${26 + ((i * 13) % 20)}px`, opacity: 0.92 }}
         >
           {it}
         </span>
@@ -131,8 +165,8 @@ function World({ player, active }) {
       )
       gsap.fromTo(
         '.anim-img',
-        { scale: 1.12, opacity: 0.4 },
-        { scale: 1, opacity: 1, duration: 1.4, ease: 'power2.out' },
+        { scale: 1.14, opacity: 0.4 },
+        { scale: 1, opacity: 1, duration: 1.6, ease: 'power2.out' },
       )
     }, contentRef)
     return () => ctx.revert()
@@ -143,17 +177,28 @@ function World({ player, active }) {
       <img
         src={player.img}
         alt={player.name}
-        className="anim-img absolute inset-0 h-full w-full object-cover"
+        className="anim-img kenburns absolute inset-0 h-full w-full object-cover"
         draggable="false"
+        data-swiper-parallax="22%"
       />
       <div className={`absolute inset-0 bg-gradient-to-b ${player.grad}`} />
       <div
         className="absolute inset-0"
-        style={{ background: `radial-gradient(ellipse at 50% 30%, ${player.glow}22, transparent 60%)` }}
+        style={{ background: `radial-gradient(ellipse at 50% 30%, ${player.glow}26, transparent 60%)` }}
       />
       <Floaters items={player.floats} seed={player.id} />
 
-      <div className="absolute inset-x-0 bottom-0 pb-24 px-6 text-white">
+      {/* cinematic vignette + grain */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.42) 100%)' }}
+      />
+      <div className="grain absolute inset-0 pointer-events-none" />
+
+      <div
+        className="absolute inset-x-0 bottom-0 pb-24 px-6 text-white"
+        data-swiper-parallax="38%"
+      >
         <p className="anim-in text-lg font-bold opacity-90" style={{ color: player.glow }}>
           {player.nick}
         </p>
@@ -191,6 +236,9 @@ export default function App() {
       <Swiper
         modules={[Pagination]}
         pagination={{ clickable: true }}
+        parallax={true}
+        speed={750}
+        grabCursor={true}
         onSlideChange={(s) => {
           setActive(s.activeIndex)
           setShowHint(false)
@@ -205,7 +253,7 @@ export default function App() {
       </Swiper>
 
       {showHint && (
-        <div className="swipe-hint absolute top-20 inset-x-0 z-20 flex justify-center">
+        <div className="swipe-hint absolute bottom-12 inset-x-0 z-20 flex justify-center">
           <span className="stat-chip rounded-full px-4 py-2 text-sm font-bold">
             اسحب يمين وشمال 👆
           </span>
